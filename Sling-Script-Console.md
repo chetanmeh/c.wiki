@@ -14,6 +14,7 @@ The script can access most of the variables as exposed for normal Sling script a
 out.println ("Hello world!!");
 ```
 Note - For JavaScript you would need to select "ECMAScript" and not "JavaScript Template"
+
 Following hotkeys work
 * Ctrl+x - Execute the script
 * Ctrl+q - Clear the output
@@ -43,7 +44,14 @@ If any exception occurs while evaluating the script then it would return the exc
 ### Script based testing
 One can use the Script console API to invoke remote test which make use of scripts. Lets take a usecase. 
 
-> The Sling [ResourceResolverFactory](http://sling.apache.org/apidocs/sling6/org/apache/sling/api/resource/ResourceResolverFactory.html) creates a ResourceResolver based on authenticationInfo passed. Any extra attribute passed in the authenticationInfo map can later be accessed via resourceResolver.getAttribute call.
+> The Sling [ResourceResolverFactory](http://sling.apache.org/apidocs/sling6/org/apache/sling/api/resource/ResourceResolverFactory.html) creates a ResourceResolver based on authenticationInfo passed. Any extra attribute passed in the authenticationInfo map can later be accessed via resourceResolver.getAttribute call. So we need to test that any such attribute passed initially is available later
+
+Such a scenario can be tested via integration test. Typically you would create a [testcase bundle](http://sling.apache.org/site/sling-testing-tools.html) and deploy it and execute it through a client. However that cycle can be made faster if the client can just execute a script in container and access such services directly. Such an approach would require
+
+1. Creating a test client which can send a post request. 
+2. Test script which is sent as part of first call
+
+This first part can be simplified via custom runner which can pickup a script based on some convention and invoke it directly
 
 #### Java TestClient
 ```java
