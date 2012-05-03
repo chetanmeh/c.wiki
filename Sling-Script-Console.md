@@ -6,11 +6,19 @@ ScriptConsole is a Felix web console plugin which allows evaluation of scripts w
 * Execute remote testcase via evaluating test scripts
 
 ### Usage
-To directly try it out download and install [this][Bundle] bundle via Felix web console. After installing it you would see a new tab "Script Console" in [Felix Web Console](http://localhost:4502/system/console). The plugin screen provides a textarea to author script code. One can select the language via the given dropdown. The generated output is shown in pane below
+To directly try it out download and install [this][Bundle] bundle via Felix web console. After installing it you would see a new tab "Script Console" in [Felix Web Console](http://localhost:4502/system/console). The plugin screen provides a textarea to author script code. One can select the language via the given dropdown. The generated output is shown in pane below.
 
+The script can access most of the variables as exposed for normal Sling script and documented at https://cwiki.apache.org/SLING/scripting-variables.html. So simplest script that can work is 
+
+```
+out.println ("Hello world!!");
+```
+Note - For JavaScript you would need to select "ECMAScript" and not "JavaScript Template"
 Following hotkeys work
 * Ctrl+x - Execute the script
 * Ctrl+q - Clear the output
+
+To try out Groovy scripts just install the [Groovy Bundle](http://repo1.maven.org/maven2/org/codehaus/groovy/groovy-all/1.8.6/groovy-all-1.8.6.jar)
 
 ### Highlighting
 It uses excellent [CodeMirror](http://codemirror.net/) Javascript library for performing syntax highlighting. Currently it packages syntax files for Groovy and JavaScript. 
