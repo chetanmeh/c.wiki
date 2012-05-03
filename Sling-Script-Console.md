@@ -16,6 +16,115 @@ Apparently this library can be used in Apache Project as per [this]
 ### Source Code
 The code is available under [Script Console branch](https://github.com/chetanmeh/sling/tree/script-console). The changes done can be seen [here](https://github.com/chetanmeh/sling/compare/script-console) 
 
+### HTTP API
+The plugin can also be invoked by making POST request. It supports following parameters
+
+* **code**- Script content. Can be norm form data or a multi part content
+* **lang** - Language extension. You can determine the supported extension by checking the http://localhost:4502/system /console/config/slingscripting.txt url which displays information about the registered script engines
+    * Groovy - groovy
+    * JavaScript - esp
+* **responseContentType** - Mime type for the response (optional)
+
+If any exception occurs while evaluating the script then it would return the exception message with status set to 500. Scripts can control what output they want to emit.
+
+### Script based testing
+One can use the Script console API to invoke remote test which make use of scripts. Lets take a usecase. 
+
+> The Sling [ResourceResolverFactory](http://sling.apache.org/apidocs/sling6/org/apache/sling/api/resource/ResourceResolverFactory.html) creates a ResourceResolver based on authenticationInfo passed. Any extra attribute passed in the authenticationInfo map can later be accessed via resourceResolver.getAttribute call.
+
+#### Java TestClient
+```java
+package org.apache.sling.scripting.console;
+
+import org.apache.http.entity.mime.MultipartEntity;
+import org.apache.http.entity.mime.content.InputStreamBody;
+import org.apache.http.entity.mime.content.StringBody;
+import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.sling.testing.tools.http.RequestBuilder;
+import org.apache.sling.testing.tools.http.RequestExecutor;
+import org.junit.Test;
+
+public class ConsoleTestClient {
+    private DefaultHttpClient httpClient = new DefaultHttpClient();
+    private RequestExecutor executor = new RequestExecutor(httpClient);
+
+    @Test
+    public void testResourceResolver() throws Exception {
+        final RequestBuilder rb = new RequestBuilder("http://localhost:4502");
+
+        final MultipartEntity entity = new MultipartEntity();
+                                
+        // Add Sling POST options
+        entity.addPart("lang", new StringBody("esp"));
+        entity.addPart("code", new InputStreamBody(getClass().getResourceAsStream("/test.js"), "test.js"));
+        executor.execute(
+                rb.buildPostRequest("/system/console/scriptconsole.json")
+                 .withEntity(entity)
+                 .withCredentials("admin","admin")
+            ).assertStatus(200);
+    }
+}
+```
+
+#### Test Script in JavaScript
+Where test.js is
+```javascript
+
+function AssertException(message) { this.message = message; }
+AssertException.prototype.toString = function () {
+  return 'AssertException: ' + this.message;
+}
+
+function assert(exp, message) {
+  if (!exp) {
+    throw new AssertException(message);
+  }
+}
+
+
+var resourceResolverFactory = sling.getService(Packages.org.apache.sling.api.resource.ResourceResolverFactory);
+var authInfo = new java.util.HashMap()
+authInfo.put("user.name","admin")
+authInfo.put("user.password",new java.lang.String("admin").toCharArray())
+authInfo.put("foo","bar")
+
+
+assert(resourceResolverFactory != null, "Factory cannot be null");
+var resourceResolver = resourceResolverFactory.getResourceResolver(authInfo)
+assert(resourceResolver.getAttribute("foo") == "bar", 'Object is null');
+```
+#### Test Script in Groovy
+Same test in Groovy (much simpler!!) can be written as
+
+```groovy
+import org.apache.sling.api.resource.ResourceResolverFactory
+
+def resourceResolverFactory = sling.getService(ResourceResolverFactory.class);
+def authInfo = [
+        (ResourceResolverFactory.USER):"admin",
+        (ResourceResolverFactory.PASSWORD):"admin",
+        foo:"bar",
+]
+def resourceResolver = resourceResolverFactory.getResourceResolver(authInfo)
+assert resourceResolver.getAttribute("foo") == "bar"
+```
+We would need to change the client to use lang as 'groovy'
+
+Also if there is an assertion failure say when attribute is not bar then following exception can be seen on console
+
+```
+Assertion failed: 
+
+assert resourceResolver.getAttribute("foo") == "bar1"
+       |                |                   |
+       |                bar                 false
+       org.apache.sling.jcr.resource.internal.JcrResourceResolver@214872ea
+
+	at org.codehaus.groovy.runtime.InvokerHelper.assertFailed(InvokerHelper.java:386)
+	at org.codehaus.groovy.runtime.ScriptBytecodeAdapter.assertFailed(ScriptBytecodeAdapter.java:658)
+```
+
+
 ### Screenshots
 #### Simple script
 ![Script Console](http://chetanmeh.github.com/images/script-console.png)
