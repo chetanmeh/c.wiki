@@ -5,7 +5,12 @@ ScriptConsole is a Felix web console plugin which allows evaluation of scripts w
 * Hot key support
 * Execute remote testcase via evaluating test scripts
 
-To directly try it out download and install [this][Bundle] bundle via Felix web console
+### Usage
+To directly try it out download and install [this][Bundle] bundle via Felix web console. After installing it you would see a new tab "Script Console" in [Felix Web Console](http://localhost:4502/system/console). The plugin screen provides a textarea to author script code. One can select the language via the given dropdown. The generated output is shown in pane below
+
+Following hotkeys work
+* Ctrl+x - Execute the script
+* Ctrl+q - Clear the output
 
 ### Highlighting
 It uses excellent [CodeMirror](http://codemirror.net/) Javascript library for performing syntax highlighting. Currently it packages syntax files for Groovy and JavaScript. 
@@ -131,6 +136,9 @@ assert resourceResolver.getAttribute("foo") == "bar1"
 #### Getting bundle information
 ![Script Console](http://chetanmeh.github.com/images/script-console-felix.png)
 
+### ToDo list
+
+* Add support for executing selected portion of script
 
 
 [Apache Legal]:http://mail-archives.apache.org/mod_mbox/www-legal-discuss/200901.mbox/%3C49817894.5070805@apache.org%3E "Apache Legal thread"
