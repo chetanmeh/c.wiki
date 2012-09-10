@@ -157,8 +157,39 @@ The Form authentication logic currently registers a FormLoginModulePlugin. That 
 A LoginModule typically requires a custom [PrincipalProvider][PrincipalProvider]. This bundle provides an implementation for the [PrincipalProviderRegistry][PrincipalProviderRegistry] which uses whiteboard pattern to register custom PrincipalProviders
 
 ##Open Items
+Following are some of the items which would require more inputs from the team
 
+*A-Packages to export*
+Performing a dependency analysis of the some of the existing LoginModule shows following dependencies
 
+1. org.apache.jackrabbit.core
+** org.apache.jackrabbit.core.SessionImpl.createSession(workSpace Name)
+2. org.apache.jackrabbit.core.security
+** org.apache.jackrabbit.core.security.UserPrincipal
+3. org.apache.jackrabbit.core.security.authentication
+** org.apache.jackrabbit.core.security.authentication.AbstractLoginModule;
+** org.apache.jackrabbit.core.security.authentication.Authentication;
+** org.apache.jackrabbit.core.security.authentication.RepositoryCallback;
+4. org.apache.jackrabbit.core.security.authentication.token
+** org.apache.jackrabbit.core.security.authentication.token.TokenBasedAuthentication
+5. org.apache.jackrabbit.core.security.principal
+** org.apache.jackrabbit.core.security.principal.AbstractPrincipalProvider
+** org.apache.jackrabbit.core.security.principal.PrincipalIteratorAdapter
+** org.apache.jackrabbit.core.security.principal.PrincipalImpl
+** org.apache.jackrabbit.core.security.principal.PrincipalProvider
+** org.apache.jackrabbit.core.security.principal.PrincipalProviderRegistry
+
+To get a LoginModule work in OSGi env we would need to expose these packages as part of Export-Package instruction. As a package is part of public API we would need to be careful here. Of the 5 above last 3 are required as they contain the required API classes (AbstractLoginModule,PrincipalProvider,TokenAuthenticationHandler) etc.
+
+However the first one is problamatic as it exposes the core API package.
+
+>So we would need a way to expose the SessionImpl.createSession(workSpace Name) without exposing the `org.apache.jackrabbit.core` package
+
+*B-Managing PrincipalProviderRegistry*
+Currently the PrincipalProvider instances are created via reflection. This poses problem in OSGi env. To address this we would need a way to have PrincipalProviderRegistry exposed to OSGi. One possible approach (wip) is to extend the DefaultLoginModule and provide a proxy PrincipalProviderRegistry
+
+*C-Managing Repository Startup Order*
+Currently the way repository is started it does not have a direct dependency on JAAS subsystem. So far this does not posed a problem because JAAS logic was dependent on OSGi dynamics. However with requirement of OSGi based ConfigurationSpi it is possible that Repository starts before the ConfigurationSpi is ready
 
 [JAAS]:http://docs.oracle.com/javase/6/docs/technotes/guides/security/jaas/JAASRefGuide.html
 [stefan-pres]:http://www.slideshare.net/mfrancis/common-security-services-consolidation-patterns-for-legacy-components-stefan-vladov
