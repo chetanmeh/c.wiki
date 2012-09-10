@@ -163,21 +163,21 @@ Following are some of the items which would require more inputs from the team
 Performing a dependency analysis of the some of the existing LoginModule shows following dependencies
 
 1. org.apache.jackrabbit.core
-** org.apache.jackrabbit.core.SessionImpl.createSession(workSpace Name)
+    * org.apache.jackrabbit.core.SessionImpl.createSession(workSpace Name)
 2. org.apache.jackrabbit.core.security
-** org.apache.jackrabbit.core.security.UserPrincipal
+    * org.apache.jackrabbit.core.security.UserPrincipal
 3. org.apache.jackrabbit.core.security.authentication
-** org.apache.jackrabbit.core.security.authentication.AbstractLoginModule;
-** org.apache.jackrabbit.core.security.authentication.Authentication;
-** org.apache.jackrabbit.core.security.authentication.RepositoryCallback;
+    * org.apache.jackrabbit.core.security.authentication.AbstractLoginModule;
+    * org.apache.jackrabbit.core.security.authentication.Authentication;
+    * org.apache.jackrabbit.core.security.authentication.RepositoryCallback;
 4. org.apache.jackrabbit.core.security.authentication.token
-** org.apache.jackrabbit.core.security.authentication.token.TokenBasedAuthentication
+    * org.apache.jackrabbit.core.security.authentication.token.TokenBasedAuthentication
 5. org.apache.jackrabbit.core.security.principal
-** org.apache.jackrabbit.core.security.principal.AbstractPrincipalProvider
-** org.apache.jackrabbit.core.security.principal.PrincipalIteratorAdapter
-** org.apache.jackrabbit.core.security.principal.PrincipalImpl
-** org.apache.jackrabbit.core.security.principal.PrincipalProvider
-** org.apache.jackrabbit.core.security.principal.PrincipalProviderRegistry
+    * org.apache.jackrabbit.core.security.principal.AbstractPrincipalProvider
+    * org.apache.jackrabbit.core.security.principal.PrincipalIteratorAdapter
+    * org.apache.jackrabbit.core.security.principal.PrincipalImpl
+    * org.apache.jackrabbit.core.security.principal.PrincipalProvider
+    * org.apache.jackrabbit.core.security.principal.PrincipalProviderRegistry
 
 To get a LoginModule work in OSGi env we would need to expose these packages as part of Export-Package instruction. As a package is part of public API we would need to be careful here. Of the 5 above last 3 are required as they contain the required API classes (AbstractLoginModule,PrincipalProvider,TokenAuthenticationHandler) etc.
 
