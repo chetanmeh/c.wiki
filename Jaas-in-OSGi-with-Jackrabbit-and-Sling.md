@@ -1,9 +1,10 @@
 Jackrabbit relies on [JAAS][JAAS] for performing user authentication. However using JAAS in OSGi environment is tricky because of classloading issues. Some effort has been done to enable usage of JAAS in OSGi. Refer to Jukka Zitting's [blog entry](http://blogs.adobe.com/jzitting/jaas-authentication-and-osgi/) for more details.
 
-This document would describe a possible solution along with an implementation. It is based on the approach described by Stefan Vladov in the [presentation][stefan-pres] given by him at [OSGi Community Event 2011](http://www.osgi.org/CommunityEvent2011/HomePage)
+This document would describe a possible solution along with an implementation. It is based on the approach described by Stefan Vladov in the [presentation][stefan-pres] given by him at [OSGi Community Event 2011](http://www.osgi.org/CommunityEvent2011/HomePage). This POC is done to enable better integration of Jackrabbit authentication logic in Sling based OSGi env. The core JAAS support however has no dependency on Sling or Jackrabbit and can be used in other OSGi env
 
 ## Features Supported
 This solution supports following features
+
 1. It can work both in standalone and AppServer deployments i.e. in those environment where global JAAS configuration might be used by other applications and our usage of JAAS should not affect them
 2. It enables usage of OSGi Configuration support to dynamically configure the login modules.
 3. It allows LoginModule instances to be created via factories registered in OSGi Service Registry
@@ -21,16 +22,18 @@ A typical use of JAAS login looks like below
     lc.login();
 ```
 
-In this mode the `LoginContext` would access the global JAAS `Configuration` internally via `Configuration.getConfiguration()`. In Sun JDK implementation The `Configuration` would then look for the a config file as defined via `java.security.auth.login.config` system property. This config is global and users are expected to add there own config as part of Realm in the config file. It was possible to provide a custom Configuration provider but that would cause issue in shared env like AppServers. With JDK 1.6 the Configuration class now exposes a [ConfigurationSpi][config-java]. Its implemetation is obtained via [Provider][provider-java] class to fetch the configuration. The Provider class is part of Java Security API and is used to provide plugability in Java Cryptography Architecture. This allows us to register a custom provider for configuration without affecting global settings. Also the SPI mechanism allows for programatic registration of custom provider.
+In this mode the `LoginContext` would access the global JAAS `Configuration` internally via `Configuration.getConfiguration()`. In Sun JDK implementation the `Configuration` would then look for the a config file as defined via `java.security.auth.login.config` system property. This config is global and users are expected to add there own config as part of Realm in the config file. It was possible to provide a custom Configuration provider but that would cause issue in shared env like AppServers.
 
->So in brief we would register our own provider of Configuration and the client code would have to use the provider name to obtain that configuration and pass that on to LoginContext
+With JDK 1.6 the Configuration class now exposes a [ConfigurationSpi][config-java]. Its implemetation is obtained via [Provider][provider-java] class to fetch the configuration. The Provider class is part of Java Security API and is used to provide plugability in Java Cryptography Architecture. This allows us to register a custom provider for configuration without affecting global settings. Also the SPI mechanism allows for programatic registration of custom provider.
+
+>So in brief we would register a custom implementation of ConfigurationSpi and the client code would have to use the custom provider name to obtain that configuration and pass that on to LoginContext
 
 All the changes done are present in following forks
 * Jackrabbit - https://github.com/chetanmeh/jackrabbit/compare/jaas-osgi
 * Sling - https://github.com/chetanmeh/sling/compare/jaas-osgi
 
 ##Sling JAAS Module
-To enable this integration a new bundle is added  to Sling. This bundle provides following support
+To enable this integration a new bundle [Apache Sling JAAS Support](https://github.com/chetanmeh/sling/tree/jaas-osgi/bundles/auth/jaas) is added  to Sling. This bundle provides following fetures
 
 ###LoginModule registration
 The login modules can be registered via two mechanism
@@ -112,7 +115,7 @@ Following changes have been done
 ```
 * Modifying the JaasAuthContext to pass on the configuration explicitly to LoginContext
 
-For complete details refer to [JAAS OSGi Fork][jr-fork]
+For complete details refer to [JAAS OSGi Fork][jr-fork]. Also there are some open items mentioned in the end which might require some more changes in JAckrabbit
 
 ##Changes in Sling
 
@@ -149,6 +152,8 @@ A new attribute `jaasConfigProviderName` was added to the Security element. Also
 ```
 
 #### Repository Startup Ordering
+
+To be explained ...
 
 ### Form Authentication
 The Form authentication logic currently registers a FormLoginModulePlugin. That logic is ported to `FormLoginModule` class which extends the `SlingDefaultLoginModule`. The FormAuthenticationHandler implement the LoginModuleFactory interface and it creates new instance of FormLoginModule
