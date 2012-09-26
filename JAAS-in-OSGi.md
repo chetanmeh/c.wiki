@@ -75,8 +75,61 @@ LoginModules can also be configured via configuration which is somewhat similar 
 
 The configuration factory PID is `org.apache.felix.jaas.Configuration.factory`. Refer to the ui dialog in the Configuration UI for the property details
 
-###Invocation Modes
+###Configuration SPI Settings
 There are various ways in which LoginContext can be created depending on the usage mode. The JAAS support exposes following properties
+
+![JAAS Config SPI](http://chetanmeh.github.com/images/jaas-spi-config.png)
+
+* *Default JAAS Realm* - Name of the realm to use in case a LoginModule does not provide an explicit realmName. This is useful for single application mode where all LoginModule in an OSGi container are to be used. Usage of realm help in global settings because same config file is used to capture settings for all applications running on same JVM
+* *JAAS Config Provider name* - Name against which the Configuration SPI provider should register
+* *Configuration Policy* - This would be explained in next section
+
+
+###Configuration Policy and Invocation Mode
+Depending on the way we manage JAAS configuration via Configuration Policy setting the usage mode would wary
+
+####Default
+Under this mode the global JAAS configuration would not be touched so client code would need to fetch the Configuration and pass it explicitly
+
+```java
+import javax.security.auth.Subject;
+import javax.security.auth.callback.CallbackHandler;
+import javax.security.auth.login.Configuration;
+import javax.security.auth.login.LoginContext;
+import javax.security.auth.login.LoginException;
+import javax.security.auth.spi.LoginModule;
+
+Configuration config = Configuration.getInstance('JavaLoginConfig', //Algorithm name 
+                           null, //Extra params to be passed. For this impl its null
+                           'FelixJaasProvider' //Name of the config provider
+                        );
+```
+
+Following points need to be considered this mode
+* Client code needs to be aware of the name of the config provider. 
+* Client bundle would need to have an import for package 'org.apache.felix.jaas.boot'. Refer to 'Boot classpath' section for more details
+* Global configuration is not modified so other users of JAAS are not affected
+
+####Replace Global Configuration
+In this mode the JAAS bundle would replace the Global configuration through Configuration.setConfiguration call. In this mode the client code would use the normal LoginContext creation
+
+```Java
+    // let the LoginContext instantiate a new Subject
+    LoginContext lc = new LoginContext("appName");
+    lc.login();
+```
+Following points need to be considered this mode
+* Client code is not aware of the provider name
+* Client bundle would need to have an import for package 'org.apache.felix.jaas.boot'. Refer to 'Boot classpath' section for more details
+* Global configuration is modified. So it might cause issue while running in co deployed scenarios like Application Server.
+
+####Proxy Global Configuration
+Similar to previous one  but it saves the default configuration and does a fallback check on that also. This should minimize any disruption in shared mode
+
+###Boot classpath
+Due to constraints in the JAAS specification, one class has to be available for all bundles. This class is called [ProxyLoginModule][ProxyLoginModule] and is a LoginModule that acts as a proxy for an OSGi defines LoginModule. If you plan to integrate this feature into another OSGi runtime, this class must be made available from the system classloader and the related package be part of the boot delegation classpath (or be deployed as a fragment attached to the system bundle). In that case the bundles need to have import for the 'org.apache.felix.jaas.boot' package
+
+This is similar to support provided in Karaf
 
 ###WebConsole Plugin
 The bundle also provides a Felix WebConsole Plugin which provides details about the registered LoginModules. The details provided are also part of Configuration Status UI
@@ -103,3 +156,4 @@ It also exposes a ProxyLoginModule class. This class needs to be imported by tho
 [provider-java]:http://docs.oracle.com/javase/6/docs/api/java/security/Provider.html
 [config-java]:http://docs.oracle.com/javase/6/docs/api/javax/security/auth/login/ConfigurationSpi.html
 [felix-jaas]:https://github.com/chetanmeh/felix/tree/jaas-osgi-adv/jaas
+[ProxyLoginModule]:https://github.com/chetanmeh/felix/blob/jaas-osgi-adv/jaas/src/main/java/org/apache/felix/jaas/boot/ProxyLoginModule.java
