@@ -15,6 +15,7 @@ This solution supports following features
 3. It allows LoginModule instances to be created via factories registered in OSGi Service Registry
 4. It does not require the client to depend on any OSGi API
 5. It works well with the dynamic nature of the OSGi env
+6. Implementation depends only on Core OSGi API and ConfigAdmin (RFC 104)
 
 ##High level approach
 The basic problem with JAAS (in default form) is that it creates the LoginModule instance on its own. This poses problem in OSGi env as the client bundle does not have the visibility of all the required LoginModule classes.
