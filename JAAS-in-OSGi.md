@@ -5,7 +5,7 @@ Using JAAS in OSGi environment is tricky because of classloading issues. Some ef
 
 Refer to Jukka Zitting's [blog entry](http://blogs.adobe.com/jzitting/jaas-authentication-and-osgi/) for more details.
 
-This document would describe a possible solution along with an implementation. It is primarily based on second approach and borrows some features from Karaf implementation.  This POC is done to enable better integration of Jackrabbit authentication logic in Sling based OSGi env. The core JAAS support however has no dependency on Sling or Jackrabbit and can be used in other OSGi env
+This document would describe a possible solution along with an implementation. It is primarily based on second approach and borrows some features from Karaf implementation.  This POC is done to enable better integration of Jackrabbit authentication logic in Sling based OSGi env. Refer to [[Jaas in OSGi with Jackrabbit and Sling|Jaas in OSGi with Jackrabbit and Sling]] for more details around Sling and Jackrabbit parts. The core JAAS support however has no dependency on Sling or Jackrabbit and can be used in other OSGi env
 
 ## Features Supported
 This solution supports following features
