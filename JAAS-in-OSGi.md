@@ -73,8 +73,10 @@ LoginModules can also be configured via configuration which is somewhat similar 
 
 ![JAAS Config](http://chetanmeh.github.com/images/jaas-config.png)
 
-The configuration factory PID is `"org.apache.felix.jaas.Configuration.factory`. Refer to the ui dialog in the Configuration UI for the property details
+The configuration factory PID is `org.apache.felix.jaas.Configuration.factory`. Refer to the ui dialog in the Configuration UI for the property details
 
+###Invocation Modes
+There are various ways in which LoginContext can be created depending on the usage mode. The JAAS support exposes following properties
 
 ###WebConsole Plugin
 The bundle also provides a Felix WebConsole Plugin which provides details about the registered LoginModules. The details provided are also part of Configuration Status UI
@@ -89,6 +91,10 @@ The bundle registers an implementation of [ConfigurationSpi][config-java]. It th
 The bundle also listens for Bundle start event and in that it checks for *Jaas-ModuleClass* header. If any such entry is found then that bundle is registered against the classname provided in that header entry. This information is later used to create the LoginModule instance
 
 It also exposes a ProxyLoginModule class. This class needs to be imported by those bundle which perform JAAS authentication. This class acts a proxy for actual LoginModule. It is required as LoginContext still create the class via reflection
+
+###Pending Items
+* SecurityManager aware code - Current implementation does not take care of scenarios when SecurityManager is enabled
+* Test Cases - Integration test cases have not be written (yet!!)
 
 
 [karaf]:http://karaf.apache.org/manual/latest-2.2.x/developers-guide/security-framework.html
