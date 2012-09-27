@@ -1,6 +1,8 @@
+>Authors Note - All details mentioned below are currently not part of Felix Project. It is being discussed in Felix Dev mailing list. Refer to [Simplify JAAS usage in OSGi](http://markmail.org/thread/6k2lw6ieczyy5db2) thread for the relevant discussion
+
 Using JAAS in OSGi environment is tricky because of classloading issues. Some effort has been done to enable usage of JAAS in OSGi. 
 
-1. [JAAS support in Apache Karaf][karaf]
+1. [JAAS support in Apache Karaf][karaf] possibly based on [Guillaume Nodet implementation](http://gnodet.blogspot.in/2008/05/jaas-in-osgi.html)
 2. Proposal by Stefan Vladov in the [presentation][stefan-pres] given by him at [OSGi Community Event 2011](http://www.osgi.org/CommunityEvent2011/HomePage). 
 
 Refer to Jukka Zitting's [blog entry](http://blogs.adobe.com/jzitting/jaas-authentication-and-osgi/) for more details.
