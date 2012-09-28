@@ -220,6 +220,33 @@ loginContext.login();
 
 Also see [DelegatingLoginModule][DelegatingLoginModule] for usage of the same in Sling Jackrabbit Server bundle
 
+###Deploy/Configure LoginModule
+With client side ready you would need to deploy LoginModule. You have two options
+
+1. Create LoginModule via LoginModuleFactory
+2. Configure LoginModule via OSGi configuration
+
+#### Configure LoginModule via OSGi configuration
+This assumes you already have a LoginModule which is packaged as a bundle and just need to be configured to use. For this 
+
+Step 1 - Add a *Jaas-ModuleClass* header in your Bundle configuration. This can be done via modifying the maven-bundle-plugin configuration
+
+```
+ <Jaas-ModuleClass>
+org.apache.jackrabbit.core.security.authentication.DefaultLoginModule,
+org.apache.jackrabbit.core.security.simple.SimpleLoginModule,
+org.apache.sling.jcr.jackrabbit.server.security.SlingDefaultLoginModule
+</Jaas-ModuleClass>
+```
+
+Step 2 - If you use Felix WebConsole then you can configure this LoginModule via going to http://localhost:8080/system/console/configMgr/org.apache.felix.jaas.Configuration.factory. In the configuration screen provide the required data and save it.
+
+Step 3 - Check that you LoginModule is picked up through JAAS WebConsole plugin http://localhost:8080/system/console/jaas
+
+That is it. Your LoginModule would be used in the next authentication call.
+
+#### Create LoginModule via LoginModuleFactory
+One example is present in [FormAuthenticationHandler][FormAuthenticationHandler]. Would try to provide a standalone example later
 
 [karaf]:http://karaf.apache.org/manual/latest-2.2.x/developers-guide/security-framework.html
 [JAAS]:http://docs.oracle.com/javase/6/docs/technotes/guides/security/jaas/JAASRefGuide.html
@@ -229,3 +256,4 @@ Also see [DelegatingLoginModule][DelegatingLoginModule] for usage of the same in
 [felix-jaas]:https://github.com/chetanmeh/felix/tree/jaas-osgi-adv/jaas
 [ProxyLoginModule]:https://github.com/chetanmeh/felix/blob/jaas-osgi-adv/jaas/src/main/java/org/apache/felix/jaas/boot/ProxyLoginModule.java
 [DelegatingLoginModule]:https://github.com/chetanmeh/sling/blob/jaas-osgi-adv/bundles/jcr/jackrabbit-server/src/main/java/org/apache/sling/jcr/jackrabbit/server/impl/security/DelegatingLoginModule.java
+[FormAuthenticationHandler]:https://github.com/chetanmeh/sling/blob/jaas-osgi-adv/bundles/auth/form/src/main/java/org/apache/sling/auth/form/impl/FormAuthenticationHandler.java
