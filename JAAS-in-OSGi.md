@@ -130,9 +130,23 @@ Following points need to be considered this mode
 Similar to previous one  but it saves the default configuration and does a fallback check on that also. This should minimize any disruption in shared mode
 
 ###Boot classpath
-Due to constraints in the JAAS specification, one class has to be available for all bundles. This class is called [ProxyLoginModule][ProxyLoginModule] and is a LoginModule that acts as a proxy for an OSGi defines LoginModule. If you plan to integrate this feature into another OSGi runtime, this class must be made available from the system classloader and the related package be part of the boot delegation classpath (or be deployed as a fragment attached to the system bundle). In that case the bundles need to have import for the 'org.apache.felix.jaas.boot' package
+Due to constraints in the JAAS specification, one class has to be available for all bundles. This class is called [ProxyLoginModule][ProxyLoginModule] and is a LoginModule that acts as a proxy for an OSGi defines LoginModule. If you plan to integrate this feature into another OSGi runtime, this class must be made available from the system classloader and the related package be part of the boot delegation classpath (or be deployed as a fragment attached to the system bundle).
 
-This is similar to support provided in Karaf
+This is similar to support provided in Karaf.
+
+The other approach involves adding the import for `org.apache.felix.jaas.boot` package to the client bundle i.e. bundle which invokes LoginContext and then switch the Thread's Context Classloader (TCCL)
+
+```java
+final Thread current = Thread.currentThread();
+final ClassLoader orig = current.getContextClassLoader();
+try {
+  current.setContextClassLoader(getClass().getClassLoader());
+  loginContext = new LoginContext(appName, subject,callbackHandler, config);
+} finally{
+  current.setContextClassLoader(orig);
+}
+```
+In this mode you need not  modify the boot classpath or fragment
 
 ###WebConsole Plugin
 The bundle also provides a Felix WebConsole Plugin which provides details about the registered LoginModules. The details provided are also part of Configuration Status UI
