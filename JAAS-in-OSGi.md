@@ -166,6 +166,60 @@ It also exposes a ProxyLoginModule class. This class needs to be imported by tho
 * SecurityManager aware code - Current implementation does not take care of scenarios when SecurityManager is enabled
 * Test Cases - Integration test cases have not be written (yet!!)
 
+##Usage
+Follow the steps below to use the JAAS Support
+
+###Build and deploy the bundle
+You would need to build the JAAS module from git fork and deploy to your server
+
+```
+$ git clone https://github.com/chetanmeh/felix.git
+$ cd felix
+$ git checkout jaas-osgi-adv
+$ cd jaas
+$ mvn clean install
+```
+Deploy the bundle from install folder
+
+###Import the package
+This approach assumes we are using 'Default' configuration policy. So for this 
+
+Add an import for 'org.apache.felix.jaas.boot' package in your bundle which would be creating LoginContext. 
+```
+<Import-Package>
+...
+org.apache.felix.jaas.boot
+</Import-Package>
+```
+
+###Create LoginContext
+Now you need to fetch the Congiuration and pass that to LoginContext
+
+```java
+import javax.security.auth.Subject;
+import javax.security.auth.callback.CallbackHandler;
+import javax.security.auth.login.Configuration;
+import javax.security.auth.login.LoginContext;
+import javax.security.auth.login.LoginException;
+import javax.security.auth.spi.LoginModule;
+
+Configuration config = Configuration.getInstance(
+                          'JavaLoginConfig',   //Algorithm name 
+                           null,               //Extra params to be passed. For this impl its null
+                           'FelixJaasProvider' //Name of the config provider
+                        );
+LoginContext loginContext = new LoginContext(
+                         'appName', //Name of the realm you want to use. 
+                                    //Various LoginModule should be registered against 
+                                    //this realm
+                          subject,  //JAAS Subject
+                          callbackHandler,  
+                          config);
+loginContext.login();
+```
+
+Also see [DelegatingLoginModule][DelegatingLoginModule] for usage of the same in Sling Jackrabbit Server bundle
+
 
 [karaf]:http://karaf.apache.org/manual/latest-2.2.x/developers-guide/security-framework.html
 [JAAS]:http://docs.oracle.com/javase/6/docs/technotes/guides/security/jaas/JAASRefGuide.html
@@ -174,3 +228,4 @@ It also exposes a ProxyLoginModule class. This class needs to be imported by tho
 [config-java]:http://docs.oracle.com/javase/6/docs/api/javax/security/auth/login/ConfigurationSpi.html
 [felix-jaas]:https://github.com/chetanmeh/felix/tree/jaas-osgi-adv/jaas
 [ProxyLoginModule]:https://github.com/chetanmeh/felix/blob/jaas-osgi-adv/jaas/src/main/java/org/apache/felix/jaas/boot/ProxyLoginModule.java
+[DelegatingLoginModule]:https://github.com/chetanmeh/sling/blob/jaas-osgi-adv/bundles/jcr/jackrabbit-server/src/main/java/org/apache/sling/jcr/jackrabbit/server/impl/security/DelegatingLoginModule.java
