@@ -179,7 +179,7 @@ $ git checkout jaas-osgi-adv
 $ cd jaas
 $ mvn clean install
 ```
-Deploy the bundle from install folder
+Deploy the bundle from install folder. If you are lazy download the bundle directly from [here](http://chetanmeh.github.com/binary/org.apache.felix.jaas-0.0.1-SNAPSHOT.jar)
 
 ###Import the package
 This approach assumes we are using 'Default' configuration policy. So for this 
