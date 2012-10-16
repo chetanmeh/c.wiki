@@ -137,4 +137,4 @@ Currently the way repository is started it does not have a direct dependency on 
 [jr-fork]:https://github.com/chetanmeh/jackrabbit/compare/jaas-osgi
 [PrincipalProvider]:http://jackrabbit.apache.org/api/2.1/org/apache/jackrabbit/core/security/principal/PrincipalProvider.html
 [PrincipalProviderRegistry]:http://jackrabbit.apache.org/api/2.1/org/apache/jackrabbit/core/security/principal/PrincipalProviderRegistry.html
-[DelegatingLoginModule]:https://github.com/chetanmeh/sling/blob/jaas-osgi-adv/bundles/jcr/jackrabbit-server/src/main/java/org/apache/sling/jcr/jackrabbit/server/impl/security/DelegatingLoginModule.java
+[DelegatingLoginModule]:https://github.com/chetanmeh/sling/blob/jaas-osgi-adv/bundles/jcr/jackrabbit-base/src/main/java/org/apache/sling/jcr/jackrabbit/base/security/DelegatingLoginModule.java
