@@ -168,4 +168,4 @@ assert resourceResolver.getAttribute("foo") == "bar1"
 
 
 [Apache Legal]:http://mail-archives.apache.org/mod_mbox/www-legal-discuss/200901.mbox/%3C49817894.5070805@apache.org%3E "Apache Legal thread"
-[Bundle]:http://chetanmeh.github.com/binary/org.apache.sling.scripting.console-1.0.0-SNAPSHOT.jar
+[Bundle]:http://central.maven.org/maven2/org/apache/sling/org.apache.sling.scripting.console/1.0.0/org.apache.sling.scripting.console-1.0.0.jar
